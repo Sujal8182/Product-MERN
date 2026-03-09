@@ -41,7 +41,7 @@ export const deleteProduct = createAsyncThunk(
   async (id, thunkAPI) => {
     try {
       await axios.delete(`${URL}/product/delete/${id}`, { withCredentials: true });
-      return id;
+      return "Delelted...";
     } catch (err) {
       return thunkAPI.rejectWithValue(
         err.response?.data?.message || "Failed to delete product"
@@ -81,7 +81,7 @@ const productSlice = createSlice({
       })
       .addCase(fetchProducts.fulfilled, (state, action) => {
         state.loading = false;
-        state.items = action.payload;
+        state.items = action.payload.product;
       })
       .addCase(fetchProducts.rejected, (state, action) => {
         state.loading = false;
@@ -94,7 +94,7 @@ const productSlice = createSlice({
       })
       .addCase(addProduct.fulfilled, (state, action) => {
         state.loading = false;
-        state.items.push(action.payload);
+        state.items.push(action.payload.product);
       })
       .addCase(addProduct.rejected, (state, action) => {
         state.loading = false;
@@ -106,7 +106,7 @@ const productSlice = createSlice({
       })
       .addCase(deleteProduct.fulfilled, (state, action) => {
         state.loading = false;
-        state.items = state.items.filter((p) => p._id !== action.payload);
+        state.items = state.items.filter((p) => p._id !== action.payload.product);
       })
       .addCase(deleteProduct.rejected, (state, action) => {
         state.loading = false;
@@ -120,7 +120,7 @@ const productSlice = createSlice({
       .addCase(updateProduct.fulfilled, (state, action) => {
         state.loading = false;
         state.items = state.items.map((p) =>
-          p._id === action.payload._id ? action.payload : p
+          p._id === action.payload._id ? action.payload.product : p
         );
       })
       .addCase(updateProduct.rejected, (state, action) => {

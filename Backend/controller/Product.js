@@ -61,10 +61,7 @@ exports.Update = async (req,res)=>{
   res.status(201).json({msg : "Updated..",product})
 }
 exports.Delete = async (req,res)=>{
-
-  if(!id){
-    return res.status(403).json({message : "Not id."})
-  }
+  
 
   const product = await Product.findByIdAndDelete(req.params.id)
   if(!product){

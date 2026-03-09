@@ -9,9 +9,8 @@ import {
 
 const Dashboard = () => {
   const dispatch = useDispatch();
-  const { items: products, loading, error } = useSelector(
-    (state) => state.product
-  );
+
+  const { items, loading, error } = useSelector((state) => state.product);
 
   const [form, setForm] = useState({
     name: "",
@@ -30,9 +29,11 @@ const Dashboard = () => {
     if (editId) {
       dispatch(updateProduct({ id: editId, data: form }));
       setEditId(null);
+      dispatch(fetchProducts());
     } else {
       dispatch(addProduct(form));
     }
+
     setForm({ name: "", image: "", price: "", category: "Device" });
   };
 
@@ -43,88 +44,147 @@ const Dashboard = () => {
       price: product.price,
       category: product.category,
     });
+
     setEditId(product._id);
   };
 
   const handleDelete = (id) => {
     dispatch(deleteProduct(id));
+    dispatch(fetchProducts());
   };
 
   return (
-    <div className="container mx-auto p-4">
-      <h1 className="text-2xl mb-4">Dashboard</h1>
+    <div className="min-h-screen bg-gray-100 p-8">
 
-      {loading && <p>Loading...</p>}
-      {error && <p className="text-red-500">{error}</p>}
+      <div className="max-w-5xl mx-auto">
 
-      <div className="mb-4 p-4 border rounded">
-        <input
-          placeholder="Name"
-          value={form.name}
-          onChange={(e) => setForm({ ...form, name: e.target.value })}
-        />
-        <input
-          placeholder="Image URL"
-          value={form.image}
-          onChange={(e) => setForm({ ...form, image: e.target.value })}
-        />
-        <input
-          placeholder="Price"
-          value={form.price}
-          onChange={(e) => setForm({ ...form, price: e.target.value })}
-        />
-        <select
-          value={form.category}
-          onChange={(e) => setForm({ ...form, category: e.target.value })}
-        >
-          <option value="Device">Device</option>
-          <option value="Clothes">Clothes</option>
-        </select>
-        <button
-          onClick={handleAddOrUpdate}
-          className="ml-2 bg-blue-500 text-white px-2 py-1 rounded"
-        >
-          {editId ? "Update" : "Add"}
-        </button>
+        <h1 className="text-3xl font-semibold mb-6">Dashboard</h1>
+
+        {loading && <p>Loading...</p>}
+        {error && <p className="text-red-500">{error}</p>}
+
+        {/* Form Card */}
+        <div className="bg-white shadow rounded-lg p-6 mb-8">
+
+          <h2 className="text-xl font-medium mb-4">
+            {editId ? "Update Product" : "Add Product"}
+          </h2>
+
+          <div className="grid grid-cols-2 gap-4">
+
+            <input
+              className="border p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
+              placeholder="Product Name"
+              value={form.name}
+              onChange={(e) =>
+                setForm({ ...form, name: e.target.value })
+              }
+            />
+
+            <input
+              className="border p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
+              placeholder="Image URL"
+              value={form.image}
+              onChange={(e) =>
+                setForm({ ...form, image: e.target.value })
+              }
+            />
+
+            <input
+              className="border p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
+              placeholder="Price"
+              value={form.price}
+              onChange={(e) =>
+                setForm({ ...form, price: e.target.value })
+              }
+            />
+
+            <select
+              className="border p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
+              value={form.category}
+              onChange={(e) =>
+                setForm({ ...form, category: e.target.value })
+              }
+            >
+              <option value="Device">Device</option>
+              <option value="Clothes">Clothes</option>
+            </select>
+
+          </div>
+
+          <button
+            onClick={handleAddOrUpdate}
+            className="mt-4 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded"
+          >
+            {editId ? "Update Product" : "Add Product"}
+          </button>
+
+        </div>
+
+        {/* Products Table */}
+
+        <div className="bg-white shadow rounded-lg overflow-hidden">
+
+          <table className="w-full text-left">
+
+            <thead className="bg-gray-200">
+              <tr>
+                <th className="p-3">Name</th>
+                <th className="p-3">Image</th>
+                <th className="p-3">Price</th>
+                <th className="p-3">Category</th>
+                <th className="p-3">Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              {items.map((p) => (
+                <tr key={p._id} className="border-t">
+
+                  <td className="p-3">{p.name}</td>
+
+                  <td className="p-3">
+                    <img
+                      src={p.image}
+                      alt={p.name}
+                      className="w-12 h-12 object-cover rounded"
+                    />
+                  </td>
+
+                  <td className="p-3">₹{p.price}</td>
+
+                  <td className="p-3">{p.category}</td>
+
+                  <td className="p-3 flex gap-2">
+
+                    <button
+                      onClick={() => handleEdit(p)}
+                      className="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded"
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      onClick={() => handleDelete(p._id)}
+                      className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded"
+                    >
+                      Delete
+                    </button>
+
+                  </td>
+
+                </tr>
+              ))}
+
+            </tbody>
+
+          </table>
+
+        </div>
+
       </div>
 
-      <table className="min-w-full border">
-        <thead>
-          <tr>
-            <th className="border px-2">Name</th>
-            <th className="border px-2">Image</th>
-            <th className="border px-2">Price</th>
-            <th className="border px-2">Category</th>
-            <th className="border px-2">Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {products.map((p) => (
-            <tr key={p._id}>
-              <td className="border px-2">{p.name}</td>
-              <td className="border px-2">
-                <img src={p.image} alt={p.name} width={50} />
-              </td>
-              <td className="border px-2">{p.price}</td>
-              <td className="border px-2">{p.category}</td>
-              <td className="border px-2 flex gap-2">
-                <button
-                  onClick={() => handleEdit(p)}
-                  className="bg-yellow-500 text-white px-2 py-1 rounded"
-                >
-                  Edit
-                </button>
-                <button
-                  onClick={() => handleDelete(p._id)}
-                  className="bg-red-500 text-white px-2 py-1 rounded"
-                >
-                  Delete
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
     </div>
   );
 };
