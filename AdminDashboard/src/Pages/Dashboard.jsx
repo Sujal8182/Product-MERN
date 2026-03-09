@@ -57,7 +57,6 @@ const Dashboard = () => {
       {loading && <p>Loading...</p>}
       {error && <p className="text-red-500">{error}</p>}
 
-      {/* Add / Edit Form */}
       <div className="mb-4 p-4 border rounded">
         <input
           placeholder="Name"
@@ -89,7 +88,6 @@ const Dashboard = () => {
         </button>
       </div>
 
-      {/* Products Table */}
       <table className="min-w-full border">
         <thead>
           <tr>
